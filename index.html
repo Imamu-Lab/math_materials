@@ -450,6 +450,487 @@
             }
         }
 
+        /* =========================================================
+         * AI相談プロンプト ドロワー
+         * ========================================================= */
+        .ai-fab {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            color: #eaf9ff;
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            background: rgba(8, 28, 49, 0.9);
+            border: 1px solid rgba(0, 212, 255, 0.65);
+            border-radius: 999px;
+            box-shadow:
+                0 0 14px rgba(0, 212, 255, 0.25),
+                0 8px 24px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+            transition:
+                transform 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .ai-fab:hover,
+        .ai-fab:focus-visible {
+            transform: translateY(-2px);
+            background: rgba(12, 42, 74, 0.96);
+            border-color: var(--accent);
+            box-shadow:
+                0 0 18px rgba(0, 212, 255, 0.42),
+                0 10px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        .ai-fab:focus-visible,
+        .ai-drawer button:focus-visible,
+        .ai-drawer select:focus-visible,
+        .ai-drawer textarea:focus-visible,
+        .ai-drawer input:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .ai-fab-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 1.25rem;
+            height: 1.25rem;
+            color: var(--accent);
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .ai-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(3, 10, 19, 0.68);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .ai-drawer-backdrop[hidden] {
+            display: none !important;
+        }
+
+        .ai-drawer-backdrop.is-open {
+            opacity: 1;
+        }
+
+        .ai-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1010;
+            display: flex;
+            flex-direction: column;
+            width: min(560px, 100vw);
+            color: var(--text);
+            background: rgba(7, 20, 36, 0.97);
+            border-left: 1px solid rgba(0, 212, 255, 0.35);
+            box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(14px);
+            transform: translateX(100%);
+            transition: transform 0.28s ease;
+        }
+
+        .ai-drawer[hidden] {
+            display: none !important;
+        }
+
+        .ai-drawer.is-open {
+            transform: translateX(0);
+        }
+
+        .ai-drawer-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 20px 14px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.18);
+        }
+
+        .ai-drawer-title {
+            color: #ffffff;
+            font-size: 1.12rem;
+            line-height: 1.4;
+        }
+
+        .ai-drawer-subtitle {
+            margin-top: 4px;
+            color: var(--subtext);
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
+        .ai-close-btn {
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            color: var(--text);
+            font-size: 1.35rem;
+            line-height: 1;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .ai-close-btn:hover {
+            background: rgba(0, 212, 255, 0.14);
+            border-color: rgba(0, 212, 255, 0.5);
+        }
+
+        .ai-drawer-body {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 16px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ai-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: var(--subtext);
+            background: rgba(13, 32, 57, 0.65);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .ai-status-bar.is-ok {
+            border-color: rgba(0, 212, 255, 0.4);
+            color: #d6f4ff;
+        }
+
+        .ai-status-bar.is-warn {
+            border-color: rgba(255, 196, 77, 0.5);
+            color: #ffe7b0;
+        }
+
+        .ai-link-btn {
+            flex: 0 0 auto;
+            padding: 5px 10px;
+            color: var(--accent);
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.35);
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .ai-link-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .ai-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 4px;
+            background: rgba(13, 32, 57, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+        }
+
+        .ai-tab {
+            padding: 9px 10px;
+            color: var(--subtext);
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            transition:
+                color 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .ai-tab[aria-selected="true"] {
+            color: #ffffff;
+            background: rgba(0, 212, 255, 0.16);
+            border-color: rgba(0, 212, 255, 0.55);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.18);
+        }
+
+        .ai-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ai-panel[hidden] {
+            display: none !important;
+        }
+
+        .ai-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .ai-label {
+            color: #dcebff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .ai-help {
+            color: var(--subtext);
+            font-size: 0.78rem;
+            line-height: 1.5;
+        }
+
+        .ai-select,
+        .ai-input {
+            width: 100%;
+            padding: 9px 12px;
+            color: var(--text);
+            font: inherit;
+            font-size: 0.88rem;
+            background: rgba(11, 27, 48, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+        }
+
+        .ai-input {
+            min-height: 68px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .ai-select-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .ai-select-row .ai-select {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .ai-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .ai-chip {
+            padding: 5px 11px;
+            color: var(--subtext);
+            font: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            transition:
+                color 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .ai-chip:hover {
+            border-color: rgba(0, 212, 255, 0.45);
+            color: var(--text);
+        }
+
+        .ai-chip[aria-pressed="true"] {
+            color: #062136;
+            font-weight: 700;
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .ai-radio-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .ai-radio-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 9px 10px;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: var(--subtext);
+            cursor: pointer;
+            background: rgba(13, 32, 57, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+        }
+
+        .ai-radio-card input {
+            margin-top: 2px;
+            accent-color: var(--accent);
+        }
+
+        .ai-radio-card strong {
+            display: block;
+            color: #eef6ff;
+            font-size: 0.82rem;
+            margin-bottom: 2px;
+        }
+
+        .ai-radio-card:has(input:checked) {
+            border-color: rgba(0, 212, 255, 0.65);
+            background: rgba(0, 212, 255, 0.1);
+            color: #d8efff;
+        }
+
+        .ai-preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 4px;
+            border-top: 1px solid rgba(0, 212, 255, 0.16);
+        }
+
+        .ai-preview-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 10px;
+        }
+
+        .ai-char-count {
+            color: var(--subtext);
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.78rem;
+        }
+
+        .ai-char-count.is-caution {
+            color: #ffd57a;
+        }
+
+        .ai-char-count.is-warning {
+            color: #ff9c9c;
+        }
+
+        .ai-warning-box {
+            padding: 8px 11px;
+            color: #ffe2a4;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            background: rgba(94, 62, 12, 0.42);
+            border: 1px solid rgba(255, 196, 77, 0.45);
+            border-radius: 9px;
+        }
+
+        .ai-warning-box[hidden] {
+            display: none !important;
+        }
+
+        .ai-prompt-output {
+            width: 100%;
+            min-height: 210px;
+            padding: 12px;
+            color: #e6f2ff;
+            font-family: Consolas, "Courier New", "Yu Gothic UI", monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            resize: vertical;
+            background: rgba(4, 13, 24, 0.96);
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            border-radius: 10px;
+        }
+
+        .ai-drawer-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 14px 20px 18px;
+            background: rgba(6, 17, 31, 0.98);
+            border-top: 1px solid rgba(0, 212, 255, 0.18);
+        }
+
+        .ai-copy-btn {
+            width: 100%;
+            padding: 12px 16px;
+            color: #04192b;
+            font: inherit;
+            font-size: 0.94rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            background: var(--accent);
+            border: none;
+            border-radius: 11px;
+            box-shadow: 0 0 18px rgba(0, 212, 255, 0.32);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+
+        .ai-copy-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .ai-copy-btn:active {
+            transform: translateY(0);
+        }
+
+        .ai-copy-feedback {
+            min-height: 1.2em;
+            text-align: center;
+            color: var(--accent);
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                padding-top: 72px;
+            }
+
+            .ai-fab {
+                top: 12px;
+                right: 12px;
+                padding: 8px 12px;
+                font-size: 0.82rem;
+            }
+
+            .ai-drawer-header,
+            .ai-drawer-body,
+            .ai-drawer-footer {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .ai-radio-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -802,6 +1283,184 @@
         <div class="footer-lab">Created by Imamu-Lab</div>
     </footer>
 
+    <!-- 右上フローティングボタン -->
+    <button
+        type="button"
+        class="ai-fab"
+        id="aiDrawerTrigger"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="aiDrawer"
+    >
+        <span class="ai-fab-icon" aria-hidden="true">✦</span>
+        <span>AI相談プロンプト</span>
+    </button>
+
+    <!-- 背景オーバーレイ -->
+    <div class="ai-drawer-backdrop" id="aiDrawerBackdrop" hidden></div>
+
+    <!-- AI相談プロンプト生成ドロワー -->
+    <aside
+        class="ai-drawer"
+        id="aiDrawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="aiDrawerTitle"
+        hidden
+    >
+        <div class="ai-drawer-header">
+            <div>
+                <h2 class="ai-drawer-title" id="aiDrawerTitle">生成AI 相談プロンプト作成</h2>
+                <p class="ai-drawer-subtitle">
+                    コピーしてお使いの生成AI（ChatGPT / Gemini / Copilot 等）に貼り付けると、教材探しや授業設計の相談ができます。
+                </p>
+            </div>
+            <button
+                type="button"
+                class="ai-close-btn"
+                id="aiDrawerClose"
+                aria-label="ドロワーを閉じる"
+            >×</button>
+        </div>
+
+        <div class="ai-drawer-body">
+            <!-- ステータス -->
+            <div class="ai-status-bar" id="aiReadmeStatus" role="status" aria-live="polite">
+                <span id="aiReadmeStatusText">教材情報を準備しています…</span>
+                <button type="button" class="ai-link-btn" id="aiReloadReadmeBtn">再取得</button>
+            </div>
+
+            <!-- モード切替タブ -->
+            <div class="ai-tabs" role="tablist" aria-label="プロンプトの種類">
+                <button
+                    type="button"
+                    class="ai-tab"
+                    id="aiTabCatalog"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="aiPanelCatalog"
+                >教材を探す・解説</button>
+                <button
+                    type="button"
+                    class="ai-tab"
+                    id="aiTabMaterial"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="aiPanelMaterial"
+                >1教材を深掘り相談</button>
+            </div>
+
+            <!-- タブ1：全体向け -->
+            <section
+                class="ai-panel"
+                id="aiPanelCatalog"
+                role="tabpanel"
+                aria-labelledby="aiTabCatalog"
+            >
+                <div class="ai-field">
+                    <span class="ai-label">相談の切り口（任意・複数選択可）</span>
+                    <div class="ai-chips" id="aiCatalogChips">
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="対象は中学校の授業です。">中学校向け</button>
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="対象は高校の授業です。">高校向け</button>
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="授業の導入で生徒の興味を引く使い方を重視したいです。">導入で使う</button>
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="演習や自学でじっくり確認させる使い方を重視したいです。">演習で使う</button>
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="似た教材がある場合は違いと使い分けを教えてください。">違い・使い分け</button>
+                    </div>
+                </div>
+
+                <div class="ai-field">
+                    <label class="ai-label" for="aiCatalogQuestion">困りごと・探している単元（任意）</label>
+                    <textarea
+                        class="ai-input"
+                        id="aiCatalogQuestion"
+                        placeholder="例：中1の反比例で、表とグラフのつながりを実感させたい。／空欄のまま貼って会話から始めてもOKです。"
+                    ></textarea>
+                </div>
+            </section>
+
+            <!-- タブ2：1教材を深掘り相談（フェーズ2） -->
+            <section
+                class="ai-panel"
+                id="aiPanelMaterial"
+                role="tabpanel"
+                aria-labelledby="aiTabMaterial"
+                hidden
+            >
+                <div class="ai-field">
+                    <label class="ai-label" for="aiMaterialSelect">相談したい教材</label>
+                    <div class="ai-select-row">
+                        <select class="ai-select" id="aiMaterialSelect">
+                            <option value="">（教材を選択してください）</option>
+                        </select>
+                        <button type="button" class="ai-link-btn" id="aiReloadMaterialBtn" hidden>再取得</button>
+                    </div>
+                    <p class="ai-help" id="aiMaterialLoadStatus" role="status" aria-live="polite">
+                        教材を選ぶと、そのHTMLファイルを自動で読み込みます。
+                    </p>
+                </div>
+
+                <div class="ai-field">
+                    <span class="ai-label">教材HTMLの取り込みモード</span>
+                    <div class="ai-radio-group">
+                        <label class="ai-radio-card">
+                            <input type="radio" name="aiExtractMode" value="summary" checked>
+                            <span>
+                                <strong>構造・操作仕様を抽出（おすすめ）</strong>
+                                見出し・ボタン・選択肢・説明文を中心に軽量化します。
+                            </span>
+                        </label>
+                        <label class="ai-radio-card">
+                            <input type="radio" name="aiExtractMode" value="full">
+                            <span>
+                                <strong>HTML全文を含める（詳細）</strong>
+                                計算式や内部仕様まで含めます（長文になりやすいです）。
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="ai-field">
+                    <span class="ai-label">相談テーマ（任意・複数選択可）</span>
+                    <div class="ai-chips" id="aiMaterialChips">
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="この教材を使う導入の発問案を3つ提案してください。">導入の発問案</button>
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="45〜50分授業での活用の流れ（目安の時間配分つき）を提案してください。">授業の流れ</button>
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="生徒がつまずきやすいポイントと声かけの例を教えてください。">つまずき対策</button>
+                        <button type="button" class="ai-chip" aria-pressed="false" data-chip="ワークシートやノートに書かせる振り返りの問いを提案してください。">振り返りの問い</button>
+                    </div>
+                </div>
+
+                <div class="ai-field">
+                    <label class="ai-label" for="aiMaterialQuestion">学年・授業時間・ねらい等（任意）</label>
+                    <textarea
+                        class="ai-input"
+                        id="aiMaterialQuestion"
+                        placeholder="例：高1数学Ⅰ、50分授業、生徒はタブレットを1人1台使用。ペアで予想させてから操作させたい。"
+                    ></textarea>
+                </div>
+            </section>
+
+            <!-- 共通プレビュー -->
+            <section class="ai-preview-section" aria-label="生成されたプロンプト">
+                <div class="ai-preview-header">
+                    <label class="ai-label" for="aiPromptOutput">生成されたプロンプト</label>
+                    <span class="ai-char-count" id="aiCharCount">0 文字</span>
+                </div>
+                <div class="ai-warning-box" id="aiLengthWarning" hidden></div>
+                <textarea
+                    class="ai-prompt-output"
+                    id="aiPromptOutput"
+                    readonly
+                    spellcheck="false"
+                ></textarea>
+            </section>
+        </div>
+
+        <div class="ai-drawer-footer">
+            <button type="button" class="ai-copy-btn" id="aiCopyBtn">プロンプトをコピー</button>
+            <div class="ai-copy-feedback" id="aiCopyFeedback" role="status" aria-live="polite"></div>
+        </div>
+    </aside>
+
 
     <script>
     (() => {
@@ -947,6 +1606,864 @@
             archive.hidden = false;
             archiveSummary.textContent = `過去の更新履歴を表示（${olderUpdates.length}件）`;
         }
+    })();
+    </script>
+
+    <script>
+    (() => {
+        "use strict";
+
+        const triggerBtn = document.getElementById("aiDrawerTrigger");
+        const backdrop = document.getElementById("aiDrawerBackdrop");
+        const drawer = document.getElementById("aiDrawer");
+        const closeBtn = document.getElementById("aiDrawerClose");
+
+        const readmeStatusBar = document.getElementById("aiReadmeStatus");
+        const readmeStatusText = document.getElementById("aiReadmeStatusText");
+        const reloadReadmeBtn = document.getElementById("aiReloadReadmeBtn");
+
+        const tabCatalog = document.getElementById("aiTabCatalog");
+        const tabMaterial = document.getElementById("aiTabMaterial");
+        const panelCatalog = document.getElementById("aiPanelCatalog");
+        const panelMaterial = document.getElementById("aiPanelMaterial");
+
+        const catalogChips = document.getElementById("aiCatalogChips");
+        const catalogQuestion = document.getElementById("aiCatalogQuestion");
+
+        const materialSelect = document.getElementById("aiMaterialSelect");
+        const reloadMaterialBtn = document.getElementById("aiReloadMaterialBtn");
+        const materialLoadStatus = document.getElementById("aiMaterialLoadStatus");
+        const extractModeInputs = Array.from(document.querySelectorAll('input[name="aiExtractMode"]'));
+        const materialChips = document.getElementById("aiMaterialChips");
+        const materialQuestion = document.getElementById("aiMaterialQuestion");
+
+        const promptOutput = document.getElementById("aiPromptOutput");
+        const charCountEl = document.getElementById("aiCharCount");
+        const lengthWarningEl = document.getElementById("aiLengthWarning");
+        const copyBtn = document.getElementById("aiCopyBtn");
+        const copyFeedback = document.getElementById("aiCopyFeedback");
+
+        if (
+            !triggerBtn || !backdrop || !drawer || !closeBtn ||
+            !readmeStatusBar || !readmeStatusText || !reloadReadmeBtn ||
+            !tabCatalog || !tabMaterial || !panelCatalog || !panelMaterial ||
+            !catalogChips || !catalogQuestion ||
+            !materialSelect || !reloadMaterialBtn || !materialLoadStatus ||
+            !materialChips || !materialQuestion ||
+            !promptOutput || !charCountEl || !lengthWarningEl ||
+            !copyBtn || !copyFeedback
+        ) {
+            return;
+        }
+
+        const SUMMARY_MAX_CHARS = 12000;
+        const CAUTION_PROMPT_CHARS = 15000;
+        const WARNING_PROMPT_CHARS = 35000;
+
+        const state = {
+            isOpen: false,
+            activeTab: "catalog",
+            readmeLoaded: false,
+            readmeState: "idle", // idle | loading | ok | fallback
+            readmeInfo: {
+                intro: "",
+                teacherSections: [],
+                listedFiles: []
+            },
+            readmeMessage: "",
+            selectedMaterialHref: "",
+            extractMode: "summary",
+            materialCache: new Map(), // rawHref -> { html, summary, fetchedAt }
+            materialStatus: "idle" // idle | loading | ok | error
+        };
+
+        let closeTimerId = null;
+        let feedbackTimerId = null;
+        let lastFocusedEl = null;
+
+        const prefersReducedMotion = () =>
+            window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const normalizeSpace = (text) =>
+            String(text || "").replace(/\s+/g, " ").trim();
+
+        const getBaseFileName = (href) => {
+            try {
+                const cleaned = String(href || "").split("#")[0].split("?")[0];
+                return cleaned.replace(/^\.\//, "");
+            } catch {
+                return String(href || "");
+            }
+        };
+
+        const toAbsoluteUrl = (href) => {
+            try {
+                return new URL(href, window.location.href).href;
+            } catch {
+                return String(href || "");
+            }
+        };
+
+        /* 本文中に ``` があっても崩れないコードフェンスを返す */
+        const makeFence = (text, baseLen = 3) => {
+            const matches = String(text || "").match(/`+/g);
+            let maxRun = 0;
+            if (matches) {
+                for (const m of matches) {
+                    if (m.length > maxRun) maxRun = m.length;
+                }
+            }
+            return "`".repeat(Math.max(baseLen, maxRun + 1));
+        };
+
+        /* index.html の更新履歴（描画済みDOM）から最新更新日を取得 */
+        const collectUpdateEntries = () => {
+            const entries = [];
+            document.querySelectorAll("#recentUpdateList .update-item, #olderUpdateList .update-item").forEach((item) => {
+                const dateEl = item.querySelector("time.update-date");
+                const titleEl = item.querySelector("strong");
+                if (!dateEl || !titleEl) return;
+                entries.push({
+                    date: dateEl.dateTime || dateEl.textContent.trim(),
+                    title: normalizeSpace(titleEl.textContent)
+                });
+            });
+            return entries;
+        };
+
+        /* index.html の教材カードから最新カタログを自動生成 */
+        const collectPortalData = () => {
+            const updateEntries = collectUpdateEntries();
+            const categories = [];
+            const materials = [];
+
+            document.querySelectorAll(".category-section").forEach((section) => {
+                const titleEl = section.querySelector(".category-title");
+                const categoryName = titleEl ? normalizeSpace(titleEl.textContent) : "未分類";
+                const items = [];
+
+                section.querySelectorAll("a.card-link").forEach((link) => {
+                    const cardTitleEl = link.querySelector(".card h3");
+                    const descEl = link.querySelector(".card p");
+                    const tagEl = link.querySelector(".tag");
+                    const authorEl = link.querySelector(".card-author");
+                    const rawHref = link.getAttribute("href") || "";
+                    const title = cardTitleEl ? normalizeSpace(cardTitleEl.textContent) : "(名称未設定)";
+
+                    const matchedUpdate = updateEntries.find((u) => u.title.includes(`「${title}」`));
+
+                    const material = {
+                        category: categoryName,
+                        title,
+                        description: descEl ? normalizeSpace(descEl.textContent) : "",
+                        tag: tagEl ? normalizeSpace(tagEl.textContent) : categoryName,
+                        author: authorEl ? normalizeSpace(authorEl.textContent) : "",
+                        rawHref,
+                        fileName: getBaseFileName(rawHref),
+                        url: toAbsoluteUrl(rawHref),
+                        latestUpdate: matchedUpdate ? matchedUpdate.date : ""
+                    };
+
+                    items.push(material);
+                    materials.push(material);
+                });
+
+                categories.push({ name: categoryName, items });
+            });
+
+            return { categories, materials };
+        };
+
+        const portalData = collectPortalData();
+
+        /* 教材セレクトボックスを構築（カテゴリ別 optgroup） */
+        const populateMaterialSelect = () => {
+            portalData.categories.forEach((category) => {
+                if (category.items.length === 0) return;
+                const group = document.createElement("optgroup");
+                group.label = `${category.name}（${category.items.length}教材）`;
+
+                category.items.forEach((material) => {
+                    const option = document.createElement("option");
+                    option.value = material.rawHref;
+                    option.textContent = material.title;
+                    group.appendChild(option);
+                });
+
+                materialSelect.appendChild(group);
+            });
+        };
+
+        /* README.md から教員向けに有用な部分のみ抽出（開発者ルール2〜6章は除外） */
+        const parseReadme = (markdown) => {
+            const normalized = String(markdown || "").replace(/\r\n/g, "\n");
+            const lines = normalized.split("\n");
+
+            const sections = [];
+            let currentTitle = "__intro__";
+            let currentLines = [];
+
+            for (const line of lines) {
+                const match = line.match(/^##\s+(.+)$/);
+                if (match) {
+                    sections.push({ title: currentTitle, body: currentLines.join("\n").trim() });
+                    currentTitle = match[1].trim();
+                    currentLines = [];
+                } else {
+                    currentLines.push(line);
+                }
+            }
+            sections.push({ title: currentTitle, body: currentLines.join("\n").trim() });
+
+            /* 冒頭概要（# 見出しと区切り線、開発AI向け案内行を軽く整理） */
+            const introSection = sections.find((s) => s.title === "__intro__");
+            let intro = "";
+            if (introSection) {
+                intro = introSection.body
+                    .split("\n")
+                    .filter((l) => {
+                        const t = l.trim();
+                        if (!t || t === "---" || t.startsWith("# ")) return false;
+                        if (t.includes("ガイドライン") && t.includes("作業をAIに依頼")) return false;
+                        return true;
+                    })
+                    .join("\n")
+                    .trim();
+            }
+
+            /* 将来 README.md に教員・授業向けセクションを追加した場合に自動採用 */
+            const teacherKeyword = /(教員|先生|授業|活用|利用|案内|相談|FAQ|よくある質問)/;
+            const teacherSections = sections.filter(
+                (s) =>
+                    s.title !== "__intro__" &&
+                    !s.title.includes("基本方針") &&
+                    !s.title.includes("生成AIを使う際") &&
+                    !s.title.includes("ディレクトリ構成") &&
+                    !s.title.includes("命名規則") &&
+                    !s.title.includes("教材HTMLの作成") &&
+                    !s.title.includes("更新手順") &&
+                    !s.title.includes("掲載教材一覧") &&
+                    teacherKeyword.test(s.title)
+            );
+
+            /* 掲載教材一覧のファイル名を抽出（件数整合チェック用） */
+            const listSection = sections.find((s) => s.title.includes("掲載教材一覧"));
+            const listedFileSet = new Set();
+            if (listSection) {
+                const filePattern = /^-\s+`([^`]+\.html)`/gm;
+                let fileMatch;
+                while ((fileMatch = filePattern.exec(listSection.body)) !== null) {
+                    listedFileSet.add(fileMatch[1].trim());
+                }
+            }
+
+            return {
+                intro,
+                teacherSections,
+                listedFiles: Array.from(listedFileSet)
+            };
+        };
+
+        const updateReadmeStatusUI = () => {
+            readmeStatusBar.classList.remove("is-ok", "is-warn");
+
+            if (state.readmeState === "loading") {
+                readmeStatusText.textContent = "最新の README.md を確認しています…";
+                return;
+            }
+
+            if (state.readmeState === "ok") {
+                const portalCount = portalData.materials.length;
+                const readmeCount = state.readmeInfo.listedFiles.length;
+                if (readmeCount > 0 && readmeCount !== portalCount) {
+                    readmeStatusBar.classList.add("is-warn");
+                    readmeStatusText.textContent =
+                        `README.md 取得済み（教材一覧に差分あり：ページ ${portalCount} / README ${readmeCount}・ページ情報を優先）`;
+                } else {
+                    readmeStatusBar.classList.add("is-ok");
+                    readmeStatusText.textContent =
+                        `最新の README.md を取得済み（全${portalCount}教材・ページ情報と併用）`;
+                }
+                return;
+            }
+
+            if (state.readmeState === "fallback") {
+                readmeStatusBar.classList.add("is-warn");
+                readmeStatusText.textContent =
+                    state.readmeMessage ||
+                    `README.md を取得できなかったため、このページの教材情報（全${portalData.materials.length}教材）のみで生成しています。`;
+                return;
+            }
+
+            readmeStatusText.textContent = `教材情報：全${portalData.materials.length}教材`;
+        };
+
+        const loadReadme = async (force = false) => {
+            if (state.readmeLoaded && !force) return;
+
+            state.readmeState = "loading";
+            state.readmeMessage = "";
+            updateReadmeStatusUI();
+
+            if (window.location.protocol === "file:") {
+                state.readmeState = "fallback";
+                state.readmeMessage =
+                    `ローカル表示（file://）のため README.md は読み込めません。このページの情報（全${portalData.materials.length}教材）で生成しています。`;
+                updateReadmeStatusUI();
+                renderPrompt();
+                return;
+            }
+
+            try {
+                const response = await fetch("./README.md", { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const text = await response.text();
+                const head = text.trimStart().slice(0, 40).toLowerCase();
+                if (head.startsWith("<!doctype html") || head.startsWith("<html")) {
+                    throw new Error("HTMLが返却されました（.nojekyll設定を確認してください）");
+                }
+
+                state.readmeInfo = parseReadme(text);
+                state.readmeLoaded = true;
+                state.readmeState = "ok";
+            } catch (err) {
+                state.readmeState = "fallback";
+                state.readmeMessage =
+                    `README.md の取得に失敗（${err.message}）。このページの教材情報（全${portalData.materials.length}教材）で生成しています。`;
+            }
+
+            updateReadmeStatusUI();
+            renderPrompt();
+        };
+
+        /* 教材HTMLから構造・操作仕様を軽量抽出 */
+        const extractMaterialSummary = (htmlText) => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, "text/html");
+
+            const lines = [];
+            const title = normalizeSpace(doc.title);
+            if (title) lines.push(`- ページタイトル: ${title}`);
+
+            const descMeta = doc.querySelector('meta[name="description"]');
+            if (descMeta && descMeta.getAttribute("content")) {
+                lines.push(`- meta description: ${normalizeSpace(descMeta.getAttribute("content"))}`);
+            }
+
+            /* template 内のテキスト・要素も参照対象にするため展開したルートを用意 */
+            const bodyClone = doc.body ? doc.body.cloneNode(true) : null;
+            if (!bodyClone) {
+                return lines.join("\n");
+            }
+
+            bodyClone.querySelectorAll("template").forEach((tpl) => {
+                const wrapper = doc.createElement("div");
+                wrapper.appendChild(tpl.content.cloneNode(true));
+                tpl.replaceWith(wrapper);
+            });
+
+            /* ノイズ要素を削除 */
+            bodyClone
+                .querySelectorAll("script, style, noscript, iframe, svg path, svg polygon, svg polyline, svg circle, svg ellipse, svg rect, svg line")
+                .forEach((el) => el.remove());
+
+            const uniquePush = (targetSet, value) => {
+                const cleaned = normalizeSpace(value);
+                if (cleaned && cleaned.length <= 160) {
+                    targetSet.add(cleaned);
+                }
+            };
+
+            /* 見出し */
+            const headings = new Set();
+            bodyClone.querySelectorAll("h1, h2, h3, h4").forEach((h) => uniquePush(headings, h.textContent));
+            if (headings.size > 0) {
+                lines.push("");
+                lines.push("### 主な見出し");
+                Array.from(headings).slice(0, 30).forEach((h) => lines.push(`- ${h}`));
+            }
+
+            /* 操作要素（ボタン・タブ・入力・セレクト） */
+            const buttons = new Set();
+            bodyClone.querySelectorAll('button, [role="button"], [role="tab"], summary').forEach((el) => {
+                const label = normalizeSpace(el.getAttribute("aria-label") || el.textContent || el.getAttribute("title"));
+                if (label) uniquePush(buttons, label);
+            });
+            if (buttons.size > 0) {
+                lines.push("");
+                lines.push("### 操作ボタン・タブ・折りたたみ");
+                Array.from(buttons).slice(0, 45).forEach((b) => lines.push(`- ${b}`));
+            }
+
+            const inputs = new Set();
+            bodyClone.querySelectorAll("input, select, textarea").forEach((el) => {
+                const tag = el.tagName.toLowerCase();
+                const type = el.getAttribute("type") || "";
+                const id = el.getAttribute("id");
+                let labelText = "";
+
+                if (id) {
+                    const labelEl = Array.from(bodyClone.querySelectorAll("label")).find(
+                        (lb) => lb.getAttribute("for") === id
+                    );
+                    if (labelEl) labelText = normalizeSpace(labelEl.textContent);
+                }
+                if (!labelText) {
+                    const parentLabel = el.closest("label");
+                    if (parentLabel) labelText = normalizeSpace(parentLabel.textContent);
+                }
+                if (!labelText) {
+                    labelText = normalizeSpace(el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.getAttribute("title") || el.getAttribute("name"));
+                }
+
+                let desc = labelText ? `${labelText}` : `(${tag}${type ? `:${type}` : ""})`;
+                if (tag === "input" && type === "range") {
+                    const min = el.getAttribute("min");
+                    const max = el.getAttribute("max");
+                    const step = el.getAttribute("step");
+                    const rangeParts = [];
+                    if (min !== null) rangeParts.push(`min=${min}`);
+                    if (max !== null) rangeParts.push(`max=${max}`);
+                    if (step !== null) rangeParts.push(`step=${step}`);
+                    if (rangeParts.length > 0) desc += ` [スライダー: ${rangeParts.join(", ")}]`;
+                } else if (tag === "select") {
+                    const options = Array.from(el.querySelectorAll("option"))
+                        .map((o) => normalizeSpace(o.textContent))
+                        .filter(Boolean);
+                    if (options.length > 0) {
+                        const shown = options.slice(0, 12).join(" / ");
+                        desc += ` [選択肢: ${shown}${options.length > 12 ? ` …他${options.length - 12}件` : ""}]`;
+                    }
+                }
+                uniquePush(inputs, desc);
+            });
+            if (inputs.size > 0) {
+                lines.push("");
+                lines.push("### 入力欄・スライダー・選択肢");
+                Array.from(inputs).slice(0, 40).forEach((inp) => lines.push(`- ${inp}`));
+            }
+
+            /* 画面内の本文テキスト（非表示モードやモーダル内も含めて収集） */
+            const bodyTexts = new Set();
+            bodyClone.querySelectorAll("p, li, caption, figcaption, th, legend, .desc, .hint, .note, .message, .instruction").forEach((el) => {
+                const t = normalizeSpace(el.textContent);
+                if (t && t.length >= 4 && t.length <= 260) {
+                    bodyTexts.add(t);
+                }
+            });
+            if (bodyTexts.size > 0) {
+                lines.push("");
+                lines.push("### 画面内の説明文・メッセージ抜粋（非表示モード含む）");
+                Array.from(bodyTexts).slice(0, 70).forEach((t) => lines.push(`- ${t}`));
+            }
+
+            let result = lines.join("\n");
+            if (result.length > SUMMARY_MAX_CHARS) {
+                result = result.slice(0, SUMMARY_MAX_CHARS) + "\n…（長文のため以降は省略しました）";
+            }
+            return result;
+        };
+
+        const loadMaterialHtml = async (rawHref, force = false) => {
+            if (!rawHref) {
+                state.materialStatus = "idle";
+                reloadMaterialBtn.hidden = true;
+                materialLoadStatus.textContent = "教材を選ぶと、そのHTMLファイルを自動で読み込みます。";
+                renderPrompt();
+                return;
+            }
+
+            reloadMaterialBtn.hidden = false;
+
+            if (!force && state.materialCache.has(rawHref)) {
+                state.materialStatus = "ok";
+                const cached = state.materialCache.get(rawHref);
+                materialLoadStatus.textContent =
+                    `読み込み済み（HTML 約${cached.html.length.toLocaleString("ja-JP")}文字 / 抽出 約${cached.summary.length.toLocaleString("ja-JP")}文字）`;
+                renderPrompt();
+                return;
+            }
+
+            state.materialStatus = "loading";
+            materialLoadStatus.textContent = "教材HTMLを読み込んでいます…";
+            renderPrompt();
+
+            if (window.location.protocol === "file:") {
+                state.materialStatus = "error";
+                materialLoadStatus.textContent =
+                    "ローカル表示（file://）では教材HTMLを取得できません。ポータル上の説明文のみでプロンプトを生成しています。";
+                renderPrompt();
+                return;
+            }
+
+            try {
+                const response = await fetch(rawHref, { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const html = await response.text();
+                const summary = extractMaterialSummary(html);
+
+                /* 読み込み中に別教材へ切り替えられていたら表示だけ保護 */
+                state.materialCache.set(rawHref, {
+                    html,
+                    summary,
+                    fetchedAt: new Date()
+                });
+
+                if (state.selectedMaterialHref === rawHref) {
+                    state.materialStatus = "ok";
+                    materialLoadStatus.textContent =
+                        `読み込み完了（HTML 約${html.length.toLocaleString("ja-JP")}文字 / 抽出 約${summary.length.toLocaleString("ja-JP")}文字）`;
+                    renderPrompt();
+                }
+            } catch (err) {
+                if (state.selectedMaterialHref === rawHref) {
+                    state.materialStatus = "error";
+                    materialLoadStatus.textContent =
+                        `教材HTMLの取得に失敗しました（${err.message}）。ポータル上の説明文のみでプロンプトを生成しています。`;
+                    renderPrompt();
+                }
+            }
+        };
+
+        const getSelectedChips = (container) =>
+            Array.from(container.querySelectorAll('.ai-chip[aria-pressed="true"]'))
+                .map((btn) => btn.getAttribute("data-chip") || "")
+                .filter(Boolean);
+
+        /* タブ1：全体向け（教材検索・解説）プロンプト */
+        const buildCatalogPrompt = () => {
+            const parts = [];
+            parts.push("あなたは数学教育およびICT活用に詳しい教員向けサポートアシスタントです。");
+            parts.push("以下の「数学教材ポータル（Imamu-Lab / Mathematics Learning Hub）」の掲載教材情報のみをもとに、授業でどの教材を使えばよいか、各教材がどんな内容・特徴かを分かりやすく案内してください。");
+            parts.push("");
+            parts.push("## 厳守ルール");
+            parts.push("- 下記の教材リストに存在する教材・URLだけを紹介してください。リストにない教材やURLを創作しないでください。");
+            parts.push("- 該当する教材が見当たらない場合は正直に伝え、既存教材の応用アイデアや授業上の代替案を提示してください。");
+            parts.push("- 教材を紹介するときは、原則として「教材名」「URL（そのまま）」「おすすめ理由」「授業での簡単な使い方」をセットで示してください。");
+            parts.push("- 教員の希望がまだ漠然としている場合は、いきなり長文にせず、学年・単元・授業時間・ねらいを1〜2点だけ質問して絞り込んでください。");
+
+            if (state.readmeState === "ok" && state.readmeInfo.intro) {
+                parts.push("");
+                parts.push("## ポータル概要（README.md より）");
+                parts.push(state.readmeInfo.intro);
+            }
+
+            if (state.readmeState === "ok" && state.readmeInfo.teacherSections.length > 0) {
+                state.readmeInfo.teacherSections.forEach((sec) => {
+                    parts.push("");
+                    parts.push(`## ${sec.title}（README.md より）`);
+                    parts.push(sec.body);
+                });
+            }
+
+            parts.push("");
+            parts.push(`## 掲載教材一覧（全${portalData.materials.length}教材・ポータル最新情報）`);
+            parts.push(`ポータルURL: ${toAbsoluteUrl("./")}`);
+
+            portalData.categories.forEach((cat) => {
+                if (cat.items.length === 0) return;
+                parts.push("");
+                parts.push(`### ${cat.name}（${cat.items.length}教材）`);
+                cat.items.forEach((m) => {
+                    const meta = [m.tag];
+                    if (m.author) meta.push(m.author);
+                    if (m.latestUpdate) meta.push(`更新: ${m.latestUpdate}`);
+                    parts.push(`- **${m.title}**（${meta.join(" / ")}）`);
+                    parts.push(`  - URL: ${m.url}`);
+                    if (m.description) {
+                        parts.push(`  - 概要: ${m.description}`);
+                    }
+                });
+            });
+
+            const chips = getSelectedChips(catalogChips);
+            const question = catalogQuestion.value.trim();
+
+            parts.push("");
+            parts.push("## 教員からの相談");
+            if (chips.length > 0) {
+                chips.forEach((c) => parts.push(`- ${c}`));
+            }
+            if (question) {
+                parts.push(question);
+            } else if (chips.length === 0) {
+                parts.push("これから相談したいので、まずは「どのような単元・学年・目的（導入／演習／探究など）でお探しですか？」と短く案内を始めてください。");
+            } else {
+                parts.push("上記の条件に合いそうな教材を候補として提案し、さらに絞り込むための質問があれば1〜2点添えてください。");
+            }
+
+            return parts.join("\n");
+        };
+
+        /* タブ2：1教材を深掘り相談（フェーズ2）プロンプト */
+        const buildMaterialPrompt = () => {
+            const material = portalData.materials.find((m) => m.rawHref === state.selectedMaterialHref);
+            if (!material) {
+                return [
+                    "「1教材を深掘り相談」タブで、上部のセレクトボックスから相談したい教材を選んでください。",
+                    "",
+                    "教材を選ぶと、その教材のHTMLファイルを読み込み、発問案・授業展開・つまずき対策を相談できるプロンプトがここに自動生成されます。"
+                ].join("\n");
+            }
+
+            const cached = state.materialCache.get(material.rawHref);
+            const parts = [];
+            parts.push("あなたは数学の授業設計・発問づくりに詳しい教育コンサルタントです。");
+            parts.push("以下のWeb数学教材を使って授業を行う教員からの相談に、具体的かつ実践的に答えてください。");
+            parts.push("");
+            parts.push("## 厳守ルール");
+            parts.push("- 下記の教材情報に記載されている操作・表示・機能の範囲で提案してください。実装されていないボタンや機能をあるかのように書かないでください。");
+            if (state.extractMode === "summary" && cached) {
+                parts.push("- 教材内容は画面構造・操作仕様の抽出データです。内部の数式ロジックや細かな挙動など記載のない部分は推測で断定せず、必要なら「実際の画面で確認してください」と添えてください。");
+            } else if (!cached) {
+                parts.push("- 今回は教材HTMLを取得できていないため、ポータルの概要情報のみを前提とし、細かな操作仕様は断定しないでください。");
+            }
+            parts.push("- 発問はそのまま黒板や口頭で使える自然な言い回しで示してください。");
+
+            parts.push("");
+            parts.push("## 対象教材");
+            parts.push(`- 教材名: ${material.title}`);
+            parts.push(`- カテゴリ / 単元: ${material.tag}`);
+            if (material.author) parts.push(`- 作成: ${material.author}`);
+            if (material.latestUpdate) parts.push(`- 更新日: ${material.latestUpdate}`);
+            parts.push(`- URL: ${material.url}`);
+            if (material.description) parts.push(`- ポータル概要: ${material.description}`);
+
+            if (cached) {
+                parts.push("");
+                if (state.extractMode === "full") {
+                    const fence = makeFence(cached.html, 3);
+                    parts.push("## 教材HTML（全文）");
+                    parts.push(`${fence}html`);
+                    parts.push(cached.html);
+                    parts.push(fence);
+                } else {
+                    parts.push("## 教材の構造・操作仕様（HTMLから自動抽出）");
+                    parts.push(cached.summary);
+                }
+            }
+
+            const chips = getSelectedChips(materialChips);
+            const question = materialQuestion.value.trim();
+
+            parts.push("");
+            parts.push("## 教員からの相談");
+            if (chips.length > 0) {
+                chips.forEach((c) => parts.push(`- ${c}`));
+            }
+            if (question) {
+                parts.push(question);
+            } else if (chips.length === 0) {
+                parts.push("この教材を授業で活かすための概要（ねらい・強み・向いている場面）を簡潔にまとめ、続けて「学年・授業時間・どのような相談（発問案／授業展開／つまずき対策など）をご希望ですか？」と聞いてください。");
+            }
+
+            return parts.join("\n");
+        };
+
+        const renderPrompt = () => {
+            const text =
+                state.activeTab === "catalog"
+                    ? buildCatalogPrompt()
+                    : buildMaterialPrompt();
+
+            promptOutput.value = text;
+
+            const len = text.length;
+            charCountEl.textContent = `約 ${len.toLocaleString("ja-JP")} 文字`;
+            charCountEl.classList.remove("is-caution", "is-warning");
+
+            if (len >= WARNING_PROMPT_CHARS) {
+                charCountEl.classList.add("is-warning");
+                lengthWarningEl.hidden = false;
+                lengthWarningEl.textContent =
+                    "かなり長文になっています。お使いの生成AIによっては貼り付け・入力上限に達する可能性があります。「構造・操作仕様を抽出（おすすめ）」モードへの切替をご検討ください。";
+            } else if (len >= CAUTION_PROMPT_CHARS) {
+                charCountEl.classList.add("is-caution");
+                lengthWarningEl.hidden = false;
+                lengthWarningEl.textContent =
+                    "やや長めのプロンプトです。無料版AI等でうまく貼れない場合は「構造・操作仕様を抽出」モードをお試しください。";
+            } else {
+                lengthWarningEl.hidden = true;
+                lengthWarningEl.textContent = "";
+            }
+        };
+
+        const switchTab = (tabName) => {
+            state.activeTab = tabName;
+            const isCatalog = tabName === "catalog";
+
+            tabCatalog.setAttribute("aria-selected", String(isCatalog));
+            tabMaterial.setAttribute("aria-selected", String(!isCatalog));
+            panelCatalog.hidden = !isCatalog;
+            panelMaterial.hidden = isCatalog;
+
+            renderPrompt();
+        };
+
+        const openDrawer = () => {
+            if (closeTimerId) {
+                clearTimeout(closeTimerId);
+                closeTimerId = null;
+            }
+            lastFocusedEl = document.activeElement;
+            state.isOpen = true;
+
+            backdrop.hidden = false;
+            drawer.hidden = false;
+            triggerBtn.setAttribute("aria-expanded", "true");
+            document.body.style.overflow = "hidden";
+
+            if (prefersReducedMotion()) {
+                backdrop.classList.add("is-open");
+                drawer.classList.add("is-open");
+            } else {
+                requestAnimationFrame(() => {
+                    backdrop.classList.add("is-open");
+                    drawer.classList.add("is-open");
+                });
+            }
+
+            closeBtn.focus();
+            renderPrompt();
+            loadReadme(false);
+        };
+
+        const closeDrawer = () => {
+            if (!state.isOpen) return;
+            state.isOpen = false;
+
+            backdrop.classList.remove("is-open");
+            drawer.classList.remove("is-open");
+            triggerBtn.setAttribute("aria-expanded", "false");
+            document.body.style.overflow = "";
+
+            const finishClose = () => {
+                backdrop.hidden = true;
+                drawer.hidden = true;
+                if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+                    lastFocusedEl.focus();
+                }
+            };
+
+            if (prefersReducedMotion()) {
+                finishClose();
+            } else {
+                closeTimerId = setTimeout(finishClose, 280);
+            }
+        };
+
+        const copyPrompt = async () => {
+            const text = promptOutput.value;
+            if (!text) return;
+
+            let copied = false;
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                } catch {
+                    copied = false;
+                }
+            }
+
+            if (!copied) {
+                try {
+                    promptOutput.focus();
+                    promptOutput.select();
+                    copied = document.execCommand("copy");
+                } catch {
+                    copied = false;
+                }
+            }
+
+            if (feedbackTimerId) {
+                clearTimeout(feedbackTimerId);
+            }
+
+            if (copied) {
+                copyBtn.textContent = "コピーしました";
+                copyFeedback.textContent = "生成AIのチャット欄にそのまま貼り付けてお使いください。";
+            } else {
+                copyFeedback.textContent = "自動コピーできませんでした。テキスト欄を選択してコピーしてください。";
+            }
+
+            feedbackTimerId = setTimeout(() => {
+                copyBtn.textContent = "プロンプトをコピー";
+                copyFeedback.textContent = "";
+            }, 3000);
+        };
+
+        /* イベント登録 */
+        triggerBtn.addEventListener("click", openDrawer);
+        closeBtn.addEventListener("click", closeDrawer);
+        backdrop.addEventListener("click", closeDrawer);
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && state.isOpen) {
+                closeDrawer();
+            }
+        });
+
+        reloadReadmeBtn.addEventListener("click", () => loadReadme(true));
+
+        tabCatalog.addEventListener("click", () => switchTab("catalog"));
+        tabMaterial.addEventListener("click", () => switchTab("material"));
+
+        [tabCatalog, tabMaterial].forEach((tab) => {
+            tab.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    const next = tab === tabCatalog ? tabMaterial : tabCatalog;
+                    switchTab(next === tabCatalog ? "catalog" : "material");
+                    next.focus();
+                }
+            });
+        });
+
+        const handleChipClick = (event) => {
+            const chip = event.target.closest(".ai-chip");
+            if (!chip) return;
+            const pressed = chip.getAttribute("aria-pressed") === "true";
+            chip.setAttribute("aria-pressed", String(!pressed));
+            renderPrompt();
+        };
+
+        catalogChips.addEventListener("click", handleChipClick);
+        materialChips.addEventListener("click", handleChipClick);
+
+        catalogQuestion.addEventListener("input", renderPrompt);
+        materialQuestion.addEventListener("input", renderPrompt);
+
+        materialSelect.addEventListener("change", () => {
+            state.selectedMaterialHref = materialSelect.value;
+            loadMaterialHtml(state.selectedMaterialHref, false);
+        });
+
+        reloadMaterialBtn.addEventListener("click", () => {
+            if (state.selectedMaterialHref) {
+                loadMaterialHtml(state.selectedMaterialHref, true);
+            }
+        });
+
+        extractModeInputs.forEach((input) => {
+            input.addEventListener("change", () => {
+                if (input.checked) {
+                    state.extractMode = input.value;
+                    renderPrompt();
+                }
+            });
+        });
+
+        copyBtn.addEventListener("click", copyPrompt);
+
+        /* 初期化 */
+        populateMaterialSelect();
+        updateReadmeStatusUI();
+        renderPrompt();
     })();
     </script>
 
