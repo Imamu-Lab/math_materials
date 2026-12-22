@@ -1300,7 +1300,7 @@
                     </article>
                 </a>
                 <!-- 2次関数：x軸・y軸方向への平行移動 -->
-                <a class="card-link" href="./materials/quadratic-translation-xy/quadratic-translation-xy.html" target="_blank" rel="noopener noreferrer" aria-label="2次関数のx軸・y軸方向への平行移動教材を新しいタブで開く">
+                <a class="card-link" href="./materials/quadratic-translation-xy/quadratic-translation-xy.html" data-guide="true" target="_blank" rel="noopener noreferrer" aria-label="2次関数のx軸・y軸方向への平行移動教材を新しいタブで開く">
                     <article class="card">
                         <h3>2次関数のx軸・y軸方向への平行移動</h3>
                         <p>pとqの値を変え、y = 2x² と y = 2(x − p)² + q のグラフを比較する教材です。頂点の移動をL字型の矢印で捉え、式と頂点 (p, q) の関係を視覚的に考察できます。</p>
@@ -1904,6 +1904,10 @@
                     const tagEl = link.querySelector(".tag");
                     const authorEl = link.querySelector(".card-author");
                     const rawHref = link.getAttribute("href") || "";
+                    const hasGuide = link.dataset.guide === "true";
+                    const guideHref = hasGuide
+                        ? rawHref.split("#")[0].split("?")[0].replace(/[^/]+$/, "guide.md")
+                        : "";
                     const title = cardTitleEl ? normalizeSpace(cardTitleEl.textContent) : "(名称未設定)";
 
                     const matchedUpdate = updateEntries.find((u) => u.title.includes(`「${title}」`));
@@ -1917,7 +1921,10 @@
                         rawHref,
                         fileName: getBaseFileName(rawHref),
                         url: toAbsoluteUrl(rawHref),
-                        latestUpdate: matchedUpdate ? matchedUpdate.date : ""
+                        latestUpdate: matchedUpdate ? matchedUpdate.date : "",
+                        hasGuide,
+                        guideHref,
+                        guideUrl: guideHref ? toAbsoluteUrl(guideHref) : ""
                     };
 
                     items.push(material);
@@ -1942,7 +1949,9 @@
                 category.items.forEach((material) => {
                     const option = document.createElement("option");
                     option.value = material.rawHref;
-                    option.textContent = material.title;
+                    option.textContent = material.hasGuide
+                        ? `${material.title}（ガイド有）`
+                        : material.title;
                     group.appendChild(option);
                 });
 
@@ -2222,66 +2231,106 @@
             return result;
         };
 
+        const formatMaterialStatus = (cached, prefix) => {
+            const parts = [];
+            if (cached.htmlLoaded) {
+                parts.push(
+                    `HTML 約${cached.html.length.toLocaleString("ja-JP")}文字 / 抽出 約${cached.summary.length.toLocaleString("ja-JP")}文字`
+                );
+            } else {
+                parts.push("HTML取得失敗");
+            }
+
+            if (cached.guideState === "ok") {
+                parts.push(`ガイド guide.md 連携済み（約${cached.guide.length.toLocaleString("ja-JP")}文字）`);
+            } else if (cached.guideState === "error") {
+                parts.push("ガイド取得失敗");
+            }
+
+            return `${prefix}（${parts.join(" ＋ ")}）`;
+        };
+
         const loadMaterialHtml = async (rawHref, force = false) => {
             if (!rawHref) {
                 state.materialStatus = "idle";
                 reloadMaterialBtn.hidden = true;
-                materialLoadStatus.textContent = "教材を選ぶと、そのHTMLファイルを自動で読み込みます。";
+                materialLoadStatus.textContent = "教材を選ぶと、HTMLと背景資料（ある場合）を自動で読み込みます。";
                 renderPrompt();
                 return;
             }
 
             reloadMaterialBtn.hidden = false;
+            const material = portalData.materials.find((m) => m.rawHref === rawHref);
 
             if (!force && state.materialCache.has(rawHref)) {
-                state.materialStatus = "ok";
                 const cached = state.materialCache.get(rawHref);
-                materialLoadStatus.textContent =
-                    `読み込み済み（HTML 約${cached.html.length.toLocaleString("ja-JP")}文字 / 抽出 約${cached.summary.length.toLocaleString("ja-JP")}文字）`;
+                state.materialStatus = cached.htmlLoaded || cached.guideState === "ok" ? "ok" : "error";
+                materialLoadStatus.textContent = formatMaterialStatus(cached, "読み込み済み");
                 renderPrompt();
                 return;
             }
 
             state.materialStatus = "loading";
-            materialLoadStatus.textContent = "教材HTMLを読み込んでいます…";
+            materialLoadStatus.textContent = material && material.hasGuide
+                ? "教材HTMLと背景資料（guide.md）を読み込んでいます…"
+                : "教材HTMLを読み込んでいます…";
             renderPrompt();
 
             if (window.location.protocol === "file:") {
                 state.materialStatus = "error";
                 materialLoadStatus.textContent =
-                    "ローカル表示（file://）では教材HTMLを取得できません。ポータル上の説明文のみでプロンプトを生成しています。";
+                    "ローカル表示（file://）では教材HTML・guide.md を取得できません。ポータル上の説明文のみでプロンプトを生成しています。";
                 renderPrompt();
                 return;
             }
 
-            try {
-                const response = await fetch(rawHref, { cache: "no-store" });
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
+            const htmlPromise = (async () => {
+                try {
+                    const response = await fetch(rawHref, { cache: "no-store" });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const html = await response.text();
+                    return { ok: true, html, summary: extractMaterialSummary(html) };
+                } catch (err) {
+                    return { ok: false, html: "", summary: "", error: err.message };
                 }
-                const html = await response.text();
-                const summary = extractMaterialSummary(html);
+            })();
 
-                /* 読み込み中に別教材へ切り替えられていたら表示だけ保護 */
-                state.materialCache.set(rawHref, {
-                    html,
-                    summary,
-                    fetchedAt: new Date()
-                });
+            const guidePromise = (async () => {
+                if (!material || !material.hasGuide || !material.guideHref) {
+                    return { state: "none", text: "" };
+                }
+                try {
+                    const response = await fetch(material.guideHref, { cache: "no-store" });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const text = await response.text();
+                    const head = text.trimStart().slice(0, 40).toLowerCase();
+                    if (head.startsWith("<!doctype html") || head.startsWith("<html")) {
+                        throw new Error("HTMLが返却されました");
+                    }
+                    return { state: "ok", text: text.trim() };
+                } catch {
+                    return { state: "error", text: "" };
+                }
+            })();
 
-                if (state.selectedMaterialHref === rawHref) {
-                    state.materialStatus = "ok";
-                    materialLoadStatus.textContent =
-                        `読み込み完了（HTML 約${html.length.toLocaleString("ja-JP")}文字 / 抽出 約${summary.length.toLocaleString("ja-JP")}文字）`;
-                    renderPrompt();
-                }
-            } catch (err) {
-                if (state.selectedMaterialHref === rawHref) {
-                    state.materialStatus = "error";
-                    materialLoadStatus.textContent =
-                        `教材HTMLの取得に失敗しました（${err.message}）。ポータル上の説明文のみでプロンプトを生成しています。`;
-                    renderPrompt();
-                }
+            const [htmlResult, guideResult] = await Promise.all([htmlPromise, guidePromise]);
+
+            const cached = {
+                htmlLoaded: htmlResult.ok,
+                html: htmlResult.html,
+                summary: htmlResult.summary,
+                guideState: guideResult.state,
+                guide: guideResult.text,
+                fetchedAt: new Date()
+            };
+
+            state.materialCache.set(rawHref, cached);
+
+            /* 読み込み中に別教材へ切り替えられていたら表示だけ保護 */
+            if (state.selectedMaterialHref === rawHref) {
+                state.materialStatus = cached.htmlLoaded || cached.guideState === "ok" ? "ok" : "error";
+                materialLoadStatus.textContent = formatMaterialStatus(cached, "読み込み完了");
+                renderPrompt();
             }
         };
 
@@ -2328,6 +2377,7 @@
                     const meta = [m.tag];
                     if (m.author) meta.push(m.author);
                     if (m.latestUpdate) meta.push(`更新: ${m.latestUpdate}`);
+                    if (m.hasGuide) meta.push("指導ガイドあり");
                     parts.push(`- **${m.title}**（${meta.join(" / ")}）`);
                     parts.push(`  - URL: ${m.url}`);
                     if (m.description) {
@@ -2373,10 +2423,13 @@
             parts.push("");
             parts.push("## 厳守ルール");
             parts.push("- 下記の教材情報に記載されている操作・表示・機能の範囲で提案してください。実装されていないボタンや機能をあるかのように書かないでください。");
-            if (state.extractMode === "summary" && cached) {
+            if (cached && cached.guideState === "ok" && cached.guide) {
+                parts.push("- 下記の「教材ガイド（guide.md）」に示された作者の意図・設計上の工夫・避けたい使い方・黒板や紙へつなぐ流れを最優先で尊重して提案してください。");
+            }
+            if (state.extractMode === "summary" && cached && cached.htmlLoaded) {
                 parts.push("- 教材内容は画面構造・操作仕様の抽出データです。内部の数式ロジックや細かな挙動など記載のない部分は推測で断定せず、必要なら「実際の画面で確認してください」と添えてください。");
-            } else if (!cached) {
-                parts.push("- 今回は教材HTMLを取得できていないため、ポータルの概要情報のみを前提とし、細かな操作仕様は断定しないでください。");
+            } else if (!cached || !cached.htmlLoaded) {
+                parts.push("- 今回は教材HTMLを取得できていないため、ポータルの概要情報（および教材ガイド）のみを前提とし、細かな操作仕様は断定しないでください。");
             }
             parts.push("- 発問はそのまま黒板や口頭で使える自然な言い回しで示してください。");
 
@@ -2387,9 +2440,19 @@
             if (material.author) parts.push(`- 作成: ${material.author}`);
             if (material.latestUpdate) parts.push(`- 更新日: ${material.latestUpdate}`);
             parts.push(`- URL: ${material.url}`);
+            if (material.hasGuide) parts.push(`- 教材ガイド（背景資料）: ${material.guideUrl}`);
             if (material.description) parts.push(`- ポータル概要: ${material.description}`);
 
-            if (cached) {
+            if (cached && cached.guideState === "ok" && cached.guide) {
+                const guideFence = makeFence(cached.guide, 3);
+                parts.push("");
+                parts.push("## 教材ガイド（作者の意図・活用例・注意点）");
+                parts.push(`${guideFence}markdown`);
+                parts.push(cached.guide);
+                parts.push(guideFence);
+            }
+
+            if (cached && cached.htmlLoaded) {
                 parts.push("");
                 if (state.extractMode === "full") {
                     const fence = makeFence(cached.html, 3);
