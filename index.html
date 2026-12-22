@@ -1072,6 +1072,125 @@
             }
         }
 
+        /* フッター内の制作者向けツール（控えめな折りたたみ） */
+        .author-tools {
+            width: min(760px, 100%);
+            margin: 18px auto 0;
+            text-align: left;
+            color: rgba(158, 179, 207, 0.72);
+            font-size: 0.82rem;
+        }
+
+        .author-tools summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            color: rgba(158, 179, 207, 0.68);
+            cursor: pointer;
+            list-style: none;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .author-tools summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .author-tools summary:hover,
+        .author-tools[open] summary {
+            color: var(--text);
+            border-color: rgba(0, 212, 255, 0.35);
+            background: rgba(13, 32, 57, 0.55);
+        }
+
+        .author-tools-summary-wrap {
+            text-align: center;
+        }
+
+        .author-tools-panel {
+            margin-top: 12px;
+            padding: 14px 16px;
+            background: rgba(8, 22, 39, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+        }
+
+        .author-tools-note {
+            margin-bottom: 10px;
+            color: var(--subtext);
+            font-size: 0.8rem;
+            line-height: 1.6;
+        }
+
+        .author-tools-note code {
+            padding: 1px 5px;
+            color: #d6f4ff;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.92em;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+        }
+
+        .author-tools-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .author-tool-btn {
+            padding: 7px 12px;
+            color: #062136;
+            font: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: rgba(0, 212, 255, 0.88);
+            border: none;
+            border-radius: 8px;
+            transition: filter 0.15s ease;
+        }
+
+        .author-tool-btn.secondary {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .author-tool-btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .author-tool-btn:focus-visible,
+        .author-tools summary:focus-visible,
+        .author-tools-output:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .author-tools-output {
+            width: 100%;
+            min-height: 180px;
+            padding: 10px 12px;
+            color: #dcebff;
+            font-family: Consolas, "Courier New", "Yu Gothic UI", monospace;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            resize: vertical;
+            background: rgba(4, 13, 24, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+        }
+
+        .author-tools-feedback {
+            min-height: 1.2em;
+            margin-top: 6px;
+            color: var(--accent);
+            font-size: 0.78rem;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -1437,6 +1556,28 @@
     <footer>
         <div>Mathematics Learning Hub</div>
         <div class="footer-lab">Created by Imamu-Lab</div>
+
+        <details class="author-tools" style="text-align: center;">
+            <summary>制作者用：guide.md 作成ツール</summary>
+            <div class="author-tools-panel" style="text-align: left;">
+                <p class="author-tools-note">
+                    作成した下書きは <code>materials/&lt;material-id&gt;/guide.md</code> に保存し、
+                    <code>index.html</code> の該当カードに <code>data-guide="true"</code> を付けるとAI相談ドロワーに自動連携されます。
+                </p>
+                <div class="author-tools-actions">
+                    <button type="button" class="author-tool-btn" id="copyGuidePromptBtn">プロンプト＋テンプレートをコピー</button>
+                    <button type="button" class="author-tool-btn secondary" id="copyGuideTemplateBtn">テンプレートのみコピー</button>
+                </div>
+                <textarea
+                    class="author-tools-output"
+                    id="guideToolOutput"
+                    readonly
+                    spellcheck="false"
+                    aria-label="guide.md 作成用プロンプトとテンプレート"
+                ></textarea>
+                <div class="author-tools-feedback" id="guideToolFeedback" role="status" aria-live="polite"></div>
+            </div>
+        </details>
     </footer>
 
     <!-- 右上フローティングボタン -->
@@ -2683,6 +2824,114 @@
         populateMaterialSelect();
         updateReadmeStatusUI();
         renderPrompt();
+    })();
+    </script>
+
+    <script>
+    (() => {
+        "use strict";
+
+        const outputEl = document.getElementById("guideToolOutput");
+        const copyPromptBtn = document.getElementById("copyGuidePromptBtn");
+        const copyTemplateBtn = document.getElementById("copyGuideTemplateBtn");
+        const feedbackEl = document.getElementById("guideToolFeedback");
+
+        if (!outputEl || !copyPromptBtn || !copyTemplateBtn || !feedbackEl) return;
+
+        const guideTemplate = [
+            "# 教材ガイド：〈教材名〉",
+            "",
+            "- **対象・単元**: 〈例：高校 数学Ⅰ ＞ 2次関数〉",
+            "- **想定する活用場面**: 〈例：導入 5〜8分 / 展開 10〜15分〉",
+            "- **推奨環境**: 〈例：教師提示（電子黒板・プロジェクター） / 1人1台タブレット〉",
+            "- **作成者・更新日**: 〈例：Imamu-Lab / YYYY-MM-DD〉",
+            "",
+            "## 1. この教材のねらい",
+            "- 〈この教材を通して、生徒に育てたい見方・考え方を1〜2点で〉",
+            "",
+            "## 2. 設計上の工夫・作者の意図",
+            "- 〈なぜこのグラフ・初期値・表示色・矢印・操作順序にしたのか〉",
+            "- 〈あえて自動化・表示していない部分があれば、その理由〉",
+            "",
+            "## 3. 授業での活用例・発問アイデア",
+            "- **導入**: 〈目安時間・教師の見せ方・生徒に考えさせること〉",
+            "- **操作・予想**: 〈動かしながら確かめること〉",
+            "- **発問例**:",
+            "  - 「〈そのまま口頭や板書で使える問い 1〉」",
+            "  - 「〈そのまま口頭や板書で使える問い 2〉」",
+            "",
+            "## 4. デジタルの「その後」へのつなぎ方（黒板・紙・個々の学習）",
+            "- **黒板で共有・言語化すること**:",
+            "  - 〈画面を閉じたあとでも残したい図・式・キーワード・生徒の気づき〉",
+            "- **紙・ノート・ワークシートへの橋渡し**:",
+            "  - 〈画面で見たものを自分の手でかく／式と照合して確認する活動〉",
+            "- **個々の学習・定着への展開**:",
+            "  - 〈デジタルを外して取り組む演習問題、振り返りの一文、次時への接続〉",
+            "",
+            "## 5. つまずきやすい点・避けたい使い方",
+            "- **生徒がつまずきやすい点**:",
+            "  - 〈よくある誤解や見落とし、声かけのヒント〉",
+            "- **避けたい使い方（注意）**:",
+            "  - 〈例：予想させずに最初から動かして答えを見せる／画面操作だけで終わらせる など〉",
+            "",
+            "## 6. 補助資料・関連教材",
+            "- **補助資料**: 〈なし / 例：./assets/worksheet.pdf、./assets/sample.png〉",
+            "- **関連教材**: 〈例：前時・次時の教材ID〉"
+        ].join("\n");
+
+        const fullPrompt = [
+            "添付の数学教材 HTML を読み取り、授業者向けの背景資料 `guide.md` の下書きを",
+            "以下のテンプレート形式で作成してください。",
+            "",
+            "【厳守ルール】",
+            "- HTML に実際に実装されている操作・ボタン・初期値・表示内容だけをもとに記述してください。存在しない機能を創作しないでください。",
+            "- 教材HTMLだけでは判断できない「作者の意図」「実際の授業での工夫」「黒板や紙へつなぐ具体的なアイデア」のうち、確認が必要な箇所には `【作者確認】` を付けてください。",
+            "- 「デジタルで操作して終わり」にせず、黒板での言語化・紙での作図や計算・個々の学習への接続まで具体的に提案してください。",
+            "- `lib/katex/` などの内部表示ライブラリは教員向け補助資料には含めないでください。",
+            "- 簡潔で読みやすい箇条書きを基本にし、そのまま授業で使える自然な発問例を入れてください。",
+            "",
+            "【出力テンプレート】",
+            guideTemplate
+        ].join("\n");
+
+        outputEl.value = fullPrompt;
+
+        let timerId = null;
+
+        const copyText = async (text, label) => {
+            outputEl.value = text;
+            let copied = false;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copied = true;
+                } catch {
+                    copied = false;
+                }
+            }
+
+            if (!copied) {
+                try {
+                    outputEl.focus();
+                    outputEl.select();
+                    copied = document.execCommand("copy");
+                } catch {
+                    copied = false;
+                }
+            }
+
+            if (timerId) clearTimeout(timerId);
+            feedbackEl.textContent = copied
+                ? `${label}をコピーしました。`
+                : "自動コピーできませんでした。テキスト欄を選択してコピーしてください。";
+            timerId = setTimeout(() => {
+                feedbackEl.textContent = "";
+            }, 3000);
+        };
+
+        copyPromptBtn.addEventListener("click", () => copyText(fullPrompt, "プロンプト＋テンプレート"));
+        copyTemplateBtn.addEventListener("click", () => copyText(guideTemplate, "テンプレート"));
     })();
     </script>
 
