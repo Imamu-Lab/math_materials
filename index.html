@@ -1191,6 +1191,66 @@
             font-size: 0.78rem;
         }
 
+        /* 指導ガイド付きカード用ラッパーとボタン */
+        .card-shell {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            height: 100%;
+        }
+
+        .card-shell .card-link {
+            flex: 1 1 auto;
+            height: auto;
+        }
+
+        .card-guide-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 16px;
+            color: #d6f4ff;
+            font-size: 0.86rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-decoration: none;
+            background: rgba(0, 130, 180, 0.18);
+            border: 1px solid rgba(0, 212, 255, 0.42);
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            transition:
+                transform 0.2s ease,
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .card-guide-link:hover,
+        .card-guide-link:focus-visible {
+            transform: translateY(-2px);
+            color: #ffffff;
+            background: rgba(0, 150, 200, 0.3);
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.24);
+        }
+
+        .card-guide-link:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .card-guide-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card-guide-arrow {
+            color: var(--accent);
+            font-size: 0.95rem;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -2932,6 +2992,46 @@
 
         copyPromptBtn.addEventListener("click", () => copyText(fullPrompt, "プロンプト＋テンプレート"));
         copyTemplateBtn.addEventListener("click", () => copyText(guideTemplate, "テンプレート"));
+    })();
+    </script>
+
+    <script>
+    (() => {
+        "use strict";
+
+        document.querySelectorAll('a.card-link[data-guide="true"]').forEach((cardLink) => {
+            if (cardLink.closest(".card-shell")) return;
+
+            const rawHref = cardLink.getAttribute("href") || "";
+            const idMatch = rawHref.match(/(?:^|\/)materials\/([^/]+)\//);
+            const materialId = idMatch ? idMatch[1] : "";
+            if (!/^[a-z0-9][a-z0-9-]*$/.test(materialId)) return;
+
+            const titleEl = cardLink.querySelector("h3");
+            const title = titleEl ? titleEl.textContent.trim() : materialId;
+
+            const shell = document.createElement("div");
+            shell.className = "card-shell";
+
+            const guideLink = document.createElement("a");
+            guideLink.className = "card-guide-link";
+            guideLink.href = `./guide.html?id=${encodeURIComponent(materialId)}`;
+            guideLink.setAttribute("aria-label", `「${title}」の指導ガイドを開く`);
+
+            const label = document.createElement("span");
+            label.className = "card-guide-label";
+            label.textContent = "指導ガイド（ねらい・発問・授業例）";
+
+            const arrow = document.createElement("span");
+            arrow.className = "card-guide-arrow";
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "→";
+
+            guideLink.append(label, arrow);
+
+            cardLink.parentNode.insertBefore(shell, cardLink);
+            shell.append(cardLink, guideLink);
+        });
     })();
     </script>
 
