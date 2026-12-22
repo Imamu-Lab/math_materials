@@ -200,6 +200,26 @@
             font-size: 0.82rem;
         }
 
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 12px;
+            margin-top: auto;
+            padding-top: 16px;
+        }
+
+        .card-meta .tag {
+            margin-top: 0;
+        }
+
+        .card-author {
+            color: var(--subtext);
+            font-size: 0.82rem;
+            letter-spacing: 0.02em;
+        }
+
 
 
         /* 更新履歴 */
@@ -419,6 +439,15 @@
             .tag {
                 margin-top: 18px;
             }
+
+            .card-meta {
+                margin-top: 18px;
+                padding-top: 0;
+            }
+
+            .card-meta .tag {
+                margin-top: 0;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -614,7 +643,7 @@
             <div class="category-heading">
                 <h3 class="category-title" id="category-math-1">数学Ⅰ</h3>
                 <div class="category-line" aria-hidden="true"></div>
-                <span class="category-count">5教材</span>
+                <span class="category-count">6教材</span>
             </div>
             <div class="material-grid">
                 <!-- 2次関数：y軸方向への平行移動 -->
@@ -655,6 +684,17 @@
                         <h3>単位円と正弦定理</h3>
                         <p>単位円上の3点でできる三角形を動かし、円周角と中心角、弦の長さの関係を段階的に調べる教材です。中心角の二等分線を利用して、対辺の半分の長さにsinの値が表れることを視覚的に確認できます。</p>
                         <span class="tag">数学Ⅰ ＞ 三角比</span>
+                    </article>
+                </a>
+                <!-- 相関関係シミュレータ -->
+                <a class="card-link" href="./correlation-simulator.html" target="_blank" rel="noopener noreferrer" aria-label="相関関係シミュレータ教材を新しいタブで開く">
+                    <article class="card">
+                        <h3>相関関係シミュレータ</h3>
+                        <p>散布図と相関係数 r の関係を多角的に学べる教材です。授業モード・自学モード（統計データやCSV/Excelからの散布図作成）に加え、r を予想するクイズや、点を動かして r の変化を調べるマニュアル解析に取り組めます。</p>
+                        <div class="card-meta">
+                            <span class="tag">数学Ⅰ ＞ データの分析</span>
+                            <span class="card-author">作成：T.Y先生</span>
+                        </div>
                     </article>
                 </a>
             </div>
@@ -773,6 +813,12 @@
          * date は YYYY-MM-DD 形式で入力してください。
          */
         const updateHistory = [
+            {
+                date: "2026-12-22",
+                materialId: "correlation-simulator",
+                title: "「相関関係シミュレータ」を追加しました。",
+                description: "T.Y先生作成の、散布図の例の比較や統計データからの散布図作成、相関係数クイズ、点を動かして r の変化を調べるマニュアル解析ができる教材です。"
+            },
             {
                 date: "2026-11-10",
                 materialId: "right-triangle-congruence",
