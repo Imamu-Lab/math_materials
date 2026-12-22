@@ -931,6 +931,87 @@
             }
         }
 
+        /* 重要なお知らせ（赤基調バナー） */
+        .maintenance-notice {
+            width: min(920px, 100%);
+            margin: 26px auto 0;
+            padding: 16px 20px;
+            text-align: left;
+            background: rgba(74, 18, 28, 0.72);
+            border: 1px solid rgba(255, 92, 114, 0.55);
+            border-left: 5px solid #ff5c72;
+            border-radius: 12px;
+            box-shadow:
+                0 0 14px rgba(255, 92, 114, 0.18),
+                inset 0 0 18px rgba(255, 92, 114, 0.04);
+            backdrop-filter: blur(10px);
+        }
+
+        .maintenance-notice-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin-bottom: 8px;
+        }
+
+        .maintenance-notice-badge {
+            display: inline-block;
+            padding: 2px 9px;
+            color: #fff5f6;
+            background: rgba(255, 92, 114, 0.85);
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .maintenance-notice-title {
+            color: #ffd6dc;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .maintenance-notice-date {
+            margin-left: auto;
+            color: #ffb3be;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .maintenance-notice p {
+            margin: 0;
+            color: #ffecef;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .maintenance-notice p strong {
+            color: #ffffff;
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 138, 155, 0.8);
+            text-underline-offset: 3px;
+        }
+
+        .maintenance-notice-note {
+            margin-top: 6px !important;
+            color: #f4c6cd !important;
+            font-size: 0.82rem !important;
+        }
+
+        @media (max-width: 700px) {
+            .maintenance-notice {
+                padding: 14px 15px;
+            }
+
+            .maintenance-notice-date {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -952,6 +1033,21 @@
             授業・演習・研修で活用できるWeb教材を提供
         </p>
 
+        <section class="maintenance-notice" role="note" aria-labelledby="maintenanceNoticeTitle">
+            <div class="maintenance-notice-head">
+                <span class="maintenance-notice-badge">重要</span>
+                <h2 class="maintenance-notice-title" id="maintenanceNoticeTitle">教材URL変更のお知らせ</h2>
+                <time class="maintenance-notice-date" datetime="2026-12-22">2026/12/22</time>
+            </div>
+            <p>
+                2026年12月22日に教材管理構成の整理およびメンテナンスを実施しました。<br>
+                <strong>本ポータルサイト（入口）の URL は変わりませんが、各教材ページの個別 URL が変更されています。</strong><br>
+                授業資料・学習支援ツール・ワークシート等で生徒や先生方へ個別教材のリンクを配付・共有されている場合は、必要に応じて新しい URL への更新・連絡をお願いいたします。
+            </p>
+            <p class="maintenance-notice-note">
+                ※ 新しい URL は、下記の各教材カードから開いたページのアドレスをご使用ください。
+            </p>
+        </section>
 
         <section class="update-history" aria-labelledby="updateHistoryTitle">
             <div class="update-history-heading">
