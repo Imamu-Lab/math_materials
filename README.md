@@ -10,7 +10,7 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
 
 - **既存URLの維持**: 公開済みの教材ファイル名は、授業資料や外部リンク切れを防ぐため**原則として変更・移動しない**。
 - **現状のデザイン・表記の維持**: ポータル（`index.html`）のデザインシステム、カテゴリ構成、クレジット表記、更新履歴および右上の AI 相談プロンプトドロワーの仕組みは現状を維持する。
-- **単一ファイル完結**: 各教材は原則として 1 つの `.html` ファイル内に HTML / CSS / JavaScript を収める。
+- **1教材1フォルダ・単一ファイル完結**: 各教材は `materials/<material-id>/` に配置し、教材本体（`<material-id>.html`）は原則として 1 ファイル内に HTML / CSS / JavaScript を収める。
 - **最小限の変更**: 教材の追加・修正時は、依頼された箇所のみを変更し、無関係な教材やポータルの既存デザイン・文言を勝手に書き換えない。
 
 ---
@@ -19,25 +19,28 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
 
 ```text
 /
-├── .nojekyll                   # GitHub Pages で README.md を生テキストのまま配信するための空ファイル
-├── index.html                  # ポータルサイト本体
-├── README.md                   # 本ガイドライン
+├── .nojekyll                           # GitHub Pages で README.md を生テキストのまま配信するための空ファイル
+├── index.html                          # ポータルサイト本体（AI相談プロンプトドロワー含む）
+├── README.md                           # 本ガイドライン
 ├── lib/
-│   └── katex/                  # ローカル同梱の KaTeX（数式表示用）
+│   └── katex/                          # ローカル同梱の KaTeX（数式表示用・位置を変更しない）
 │       ├── katex.min.css
 │       └── katex.min.js
-└── *.html                      # 各数学教材（ルート直下に配置）
+└── materials/
+    └── <material-id>/                  # 1教材1フォルダ（科目・単元別フォルダには分けない）
+        ├── <material-id>.html          # 教材本体（単一ファイル完結）
+        ├── guide.md                    # （今後）作者の意図・発問・授業例などの背景資料
+        └── assets/                     # （任意）スクリーンショット・板書画像・サンプルCSV等
 ```
 
-- `.nojekyll` は削除・移動しない（ポータルのドロワーが `./README.md` を生 Markdown として読み込むために必要）。
-
 ### 共有ライブラリ・外部依存のルール
-- 数式表示が必要な教材は、可能な限りローカルの `lib/katex/` を相対パスで読み込む。
+- `.nojekyll` は削除・移動しない（ポータルのドロワーが `./README.md` を生 Markdown として読み込むために必要）。
+- 数式表示が必要な教材は、可能な限りローカルの `lib/katex/` を相対パスで読み込む（`materials/<material-id>/` から 2 階層上）。
   ```html
-  <link rel="stylesheet" href="lib/katex/katex.min.css">
-  <script src="lib/katex/katex.min.js"></script>
+  <link rel="stylesheet" href="../../lib/katex/katex.min.css">
+  <script src="../../lib/katex/katex.min.js"></script>
   ```
-- ルート直下に教材を置く前提のため、参照パスは `./` または `lib/katex/...` を使用する（階層を変更しない）。
+- 補助資料（画像・CSV・ワークシート等）は原則として同じ教材フォルダ内（`assets/` 等）に配置し、相対パスで参照する。
 - 学校ネットワークやオフライン環境への配慮として、不要な外部 CDN への依存は避ける。
 - KaTeX が読み込めない場合に備えた簡易フォールバック処理を入れることが望ましい（正規表現のエスケープ漏れ等に注意）。
 
@@ -45,10 +48,10 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
 
 ## 3. 命名規則・表記ルール（現状維持＋新規基準）
 
-### ファイル名
-- **既存ファイル**: そのまま維持する（リネームしない）。
-- **新規教材**: 原則として **小文字のケバブケース（ハイフン区切り）** を使用する。
-  - 良い例: `quadratic-formula-practice.html`, `vector-addition-explorer.html`
+### フォルダ名・ファイル名
+- **既存教材**: そのまま維持する（リネームしない）。
+- **新規教材**: フォルダ名・HTML ファイル名（`.html` を除く）・`updateHistory` の `materialId` を一致させ、原則として **小文字のケバブケース（ハイフン区切り）** を使用する。
+  - 良い例: `materials/quadratic-formula-practice/quadratic-formula-practice.html`, `materials/vector-addition-explorer/vector-addition-explorer.html`
   - 避ける例: 大文字混在、スペース、日本語、`v2` / `final` などのバージョン番号付きファイル名
   - 既存教材を大幅に作り直し、別教材として併設する場合のみ、内容を区別できる語句を追加する。
 
@@ -117,7 +120,7 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
      ```html
      <a
          class="card-link"
-         href="./new-material-name.html"
+         href="./materials/new-material-name/new-material-name.html"
          target="_blank"
          rel="noopener noreferrer"
          aria-label="教材名を新しいタブで開く"
@@ -169,7 +172,8 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
 - 既存の `materialId` が不明な場合は `index.html` の `updateHistory` 配列を確認して合わせる。
 
 ### C. 作業後の確認チェックリスト
-- [ ] `index.html` の `href="./..."` と実際のファイル名が完全一致しているか
+- [ ] `index.html` の `href="./materials/<material-id>/<material-id>.html"` と実際のフォルダ・ファイル名が完全一致しているか
+- [ ] KaTeX を使う教材で `../../lib/katex/` を参照しているか
 - [ ] 新しいタブで開く設定（`target="_blank" rel="noopener noreferrer"`）と `aria-label` が付いているか
 - [ ] 該当カテゴリの `category-count` の数値が実際のカード数と一致しているか
 - [ ] `tag` が `カテゴリ ＞ 単元` の書式になっているか
@@ -198,7 +202,7 @@ README.md のガイドラインに従って、以下の新しい数学教材を�
 
 【教材名】（ここに記入）
 【カテゴリ / 単元】（例: 数学Ⅰ ＞ 2次関数）
-【ファイル名案】（例: xxx-yyy.html ※未定なら命名規則に沿って提案）
+【ID / ファイル名案】（例: xxx-yyy → materials/xxx-yyy/xxx-yyy.html ※未定なら命名規則に沿って提案）
 【更新日】（YYYY-MM-DD）
 【教材の概要・操作仕様】（ここに記入）
 【KaTeXの利用】あり / なし
@@ -214,7 +218,7 @@ README.md のガイドラインに従って、以下の新しい数学教材を�
 README.md のガイドラインに従って、以下の既存教材を修正してください。
 対象ファイルと指定箇所のみ変更し、他の教材やポータルのデザインは変更しないでください。
 
-【対象ファイル】（例: circular-permutation-explorer.html）
+【対象ファイル】（例: materials/circular-permutation-explorer/circular-permutation-explorer.html）
 【修正内容】（ここに記入）
 【更新履歴への追記】必要 / 不要（必要な場合の更新日: YYYY-MM-DD）
 ```
@@ -226,31 +230,31 @@ README.md のガイドラインに従って、以下の既存教材を修正し�
 ※ 教材の追加・削除時は必要に応じて更新してください。
 
 ### 中学校（8教材）
-- `proportional-inverse-table-graph.html` — 比例・反比例の表からグラフをつくろう（`中学校 ＞ 比例・反比例`）
-- `math_graph_lesson_responsive_table_text.html` — 対応表からグラフをつくろう（`中学校 ＞ 比例・反比例`）
-- `microwave-heating-time.html` — 電子レンジの加熱時間を考えよう（`中学校 ＞ 比例・反比例`）
-- `delayed-start-motion-graph.html` — 時間差で出発する2人の動きとグラフ（`中学校 ＞ 1次関数`）
-- `circle_necklace_math.html` — 外接して並ぶ円と多角形で作る面積の考察（`中学校 ＞ 面積`）
-- `kaku_2bai_interactive_v3.html` — 角の2倍の作図（`中学校 ＞ 作図`）
-- `right-triangle-congruence.html` — 直角三角形の合同条件を確かめよう（`中学校 ＞ 図形の合同`）
-- `PQRS_parallel_question_auto_labels.html` — 四角形PQRSと平行条件（`中学校 ＞ 平行線と角`）
+- `materials/proportional-inverse-table-graph/proportional-inverse-table-graph.html` — 比例・反比例の表からグラフをつくろう（`中学校 ＞ 比例・反比例`）
+- `materials/proportional-inverse-graph-table/proportional-inverse-graph-table.html` — 対応表からグラフをつくろう（`中学校 ＞ 比例・反比例`）
+- `materials/microwave-heating-time/microwave-heating-time.html` — 電子レンジの加熱時間を考えよう（`中学校 ＞ 比例・反比例`）
+- `materials/delayed-start-motion-graph/delayed-start-motion-graph.html` — 時間差で出発する2人の動きとグラフ（`中学校 ＞ 1次関数`）
+- `materials/circle-necklace-math/circle-necklace-math.html` — 外接して並ぶ円と多角形で作る面積の考察（`中学校 ＞ 面積`）
+- `materials/angle-doubling-construction/angle-doubling-construction.html` — 角の2倍の作図（`中学校 ＞ 作図`）
+- `materials/right-triangle-congruence/right-triangle-congruence.html` — 直角三角形の合同条件を確かめよう（`中学校 ＞ 図形の合同`）
+- `materials/pqrs-parallel-conditions/pqrs-parallel-conditions.html` — 四角形PQRSと平行条件（`中学校 ＞ 平行線と角`）
 
 ### 数学Ⅰ（6教材）
-- `quadratic_translation_y.html` — 2次関数のy軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
-- `quadratic_translation_x.html` — 2次関数のx軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
-- `quadratic_translation_xy.html` — 2次関数のx軸・y軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
-- `quadratic-function-transform-programming.html` — 関数変換プログラミング（`数学Ⅰ ＞ 2次関数`）
-- `unit-circle-triangle.html` — 単位円と正弦定理（`数学Ⅰ ＞ 三角比`）
-- `correlation-simulator.html` — 相関関係シミュレータ（`数学Ⅰ ＞ データの分析`／作成：T.Y先生）
+- `materials/quadratic-translation-y/quadratic-translation-y.html` — 2次関数のy軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
+- `materials/quadratic-translation-x/quadratic-translation-x.html` — 2次関数のx軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
+- `materials/quadratic-translation-xy/quadratic-translation-xy.html` — 2次関数のx軸・y軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
+- `materials/quadratic-function-transform-programming/quadratic-function-transform-programming.html` — 関数変換プログラミング（`数学Ⅰ ＞ 2次関数`）
+- `materials/unit-circle-triangle/unit-circle-triangle.html` — 単位円と正弦定理（`数学Ⅰ ＞ 三角比`）
+- `materials/correlation-simulator/correlation-simulator.html` — 相関関係シミュレータ（`数学Ⅰ ＞ データの分析`／作成：T.Y先生）
 
 ### 数学Ⅱ（1教材）
-- `unit-circle-angle.html` — 単位円と角度（`数学Ⅱ ＞ 三角関数`）
+- `materials/unit-circle-angle/unit-circle-angle.html` — 単位円と角度（`数学Ⅱ ＞ 三角関数`）
 
 ### 数学Ⅲ（0教材）
 - （現在、掲載なし）
 
 ### 数学A（1教材）
-- `circular-permutation-explorer.html` — 円順列を探索しよう（`数学A ＞ 円順列`）
+- `materials/circular-permutation-explorer/circular-permutation-explorer.html` — 円順列を探索しよう（`数学A ＞ 円順列`）
 
 ### 数学B（0教材）
 - （現在、掲載なし）
@@ -273,6 +277,6 @@ README.md のガイドラインに従って、以下の既存教材を修正し�
   - ローカル表示（`file://`）等で取得できない場合は、自動的に `index.html` の情報のみで動作する。
 - **2つのモード**:
   1. **教材を探す・解説**: 全教材カタログをもとに教材選定・使い分けを案内するプロンプトを生成。
-  2. **1教材を深掘り相談**: 選択した教材 HTML を `fetch` し、「構造・操作仕様の抽出（軽量）」または「HTML全文」をプロンプトへ組み込む。
+  2. **1教材を深掘り相談**: 選択した教材 HTML（\./materials/<material-id>/<material-id>.html`）を `fetch` し、「構造・操作仕様の抽出（軽量）」または「HTML全文」をプロンプトへ組み込む。
 - **拡張フック（今後の運用向け）**:
   - `README.md` に `教員`・`先生`・`授業`・`活用`・`利用`・`案内`・`相談`・`FAQ`・`よくある質問` を含む `##` セクションを追加すると、ドロワーが「教材を探す・解説」プロンプトへ自動的に取り込む。
