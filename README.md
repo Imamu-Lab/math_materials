@@ -54,9 +54,12 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
   - サイト名: `Imamu-Lab` / `Mathematics Learning Hub`
   - `<title>`: `数学教材ポータル | Imamu-Lab`
   - フッター: `Mathematics Learning Hub` / `Created by Imamu-Lab`
-- **教材HTML**:
+- **教材HTML（Imamu-Lab 作成）**:
   - フッター表記は現状に合わせて `Produced by Imamu-Lab` を基本とする。
   - 教材内の `<title>` / `<h1>` と、ポータルのカードタイトルは可能な限り一致させる（既存教材の表記ゆれはそのまま維持してよい）。
+- **他教員・外部制作者の教材を紹介する場合**:
+  - 教材ファイル本体はオリジナルを尊重し、必要な環境対応（外部 CDN の無効化など）のみ最小限で行う（`Produced by Imamu-Lab` 表記は無理に追加しない）。
+  - ポータルのカード内には、作成者表記として `<span class="card-author">作成：〇〇先生</span>` を付記する（Imamu-Lab 作成の教材には付記しない）。
 
 ### カテゴリとタグ
 ポータルのカテゴリ構成（順序・`id`）は以下を維持する。
@@ -107,7 +110,7 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
 1. **教材カードの追加**
    - 該当カテゴリの `<div class="material-grid">` 内に追加する。
    - これまで **0教材** だったカテゴリへ追加する場合は、`<p class="empty-message">現在、掲載中の教材はありません。</p>` を `<div class="material-grid">...</div>` に置き換える。
-   - カードテンプレート:
+   - カードテンプレート（通常 / Imamu-Lab 作成）:
      ```html
      <a
          class="card-link"
@@ -125,6 +128,28 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
          </article>
      </a>
      ```
+   - カードテンプレート（他教員・外部制作者の教材を紹介する場合）:
+     - 単元タグと作成者表記を下端に横並び配置するため、`<div class="card-meta">` で囲む。
+     ```html
+     <a
+         class="card-link"
+         href="./new-material-name.html"
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="教材名を新しいタブで開く"
+     >
+         <article class="card">
+             <h3>教材名</h3>
+             <p>
+                 教材の概要（2〜3文程度。何を操作でき、何を視覚的に考察できるかを簡潔に記述）。
+             </p>
+             <div class="card-meta">
+                 <span class="tag">カテゴリ ＞ 単元</span>
+                 <span class="card-author">作成：〇〇先生</span>
+             </div>
+         </article>
+     </a>
+     ```
 2. **件数表示（`.category-count`）の更新**
    - 該当カテゴリの `<span class="category-count">○教材</span>` を実際のカード数に合わせる。
 3. **更新履歴（`updateHistory` 配列）への追記**
@@ -132,7 +157,7 @@ Imamu-Lab が提供する、授業・演習・研修で活用できる Web 数�
    - `date`: `"YYYY-MM-DD"` 形式（例: `"2026-12-22"`）
    - `materialId`: 新規教材は原則として **ファイル名から `.html` を除いた文字列** を使用する。
    - `title`: `「教材名」を追加しました。`
-   - `description`: 教材の特徴を1〜2文で簡潔に記載。
+   - `description`: 教材の特徴を1〜2文で簡潔に記載（他教員・外部制作者の教材の場合は「〇〇先生作成の〜」のように作成者名を明記する）。
    - 補足: 同じ `materialId` が複数ある場合、最新日付の履歴だけが自動表示される仕様になっている。直近1か月以内（最低3件）が上部表示され、それ以前は自動でアーカイブに格納される。
 
 ### B. 既存教材を修正・更新した場合
@@ -206,12 +231,13 @@ README.md のガイドラインに従って、以下の既存教材を修正し�
 - `right-triangle-congruence.html` — 直角三角形の合同条件を確かめよう（`中学校 ＞ 図形の合同`）
 - `PQRS_parallel_question_auto_labels.html` — 四角形PQRSと平行条件（`中学校 ＞ 平行線と角`）
 
-### 数学Ⅰ（5教材）
+### 数学Ⅰ（6教材）
 - `quadratic_translation_y.html` — 2次関数のy軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
 - `quadratic_translation_x.html` — 2次関数のx軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
 - `quadratic_translation_xy.html` — 2次関数のx軸・y軸方向への平行移動（`数学Ⅰ ＞ 2次関数`）
 - `quadratic-function-transform-programming.html` — 関数変換プログラミング（`数学Ⅰ ＞ 2次関数`）
 - `unit-circle-triangle.html` — 単位円と正弦定理（`数学Ⅰ ＞ 三角比`）
+- `correlation-simulator.html` — 相関関係シミュレータ（`数学Ⅰ ＞ データの分析`／作成：T.Y先生）
 
 ### 数学Ⅱ（1教材）
 - `unit-circle-angle.html` — 単位円と角度（`数学Ⅱ ＞ 三角関数`）
